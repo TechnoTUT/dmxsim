@@ -20,7 +20,7 @@ const ceiling = patch.venue?.ceiling ?? 3.2;
 const plan = await loadFloorplan(patch.venue?.floorplan ?? '/assets/commons.svg');
 
 // ------------------------------------------------------------ レンダラ・シーン
-const powerPreference = prefs.gpu === 'high-performance' ? 'high-performance' : 'low-power';
+const powerPreference = prefs.gpu === 'low-power' ? 'low-power' : 'high-performance';
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference, preserveDrawingBuffer: params.has('shot') });
 function showGpuRenderer() {
   const gl = renderer.getContext();
@@ -28,7 +28,6 @@ function showGpuRenderer() {
   $('#gpu-renderer').textContent = (info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) || 'Unavailable in this browser';
 }
 showGpuRenderer();
-renderer.domElement.addEventListener('webglcontextrestored', showGpuRenderer);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -38,6 +37,15 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 $('#view').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+function invalidateSpotShadows() {
+  scene.traverse((object) => {
+    if (object.isSpotLight && object.castShadow) object.shadow.needsUpdate = true;
+  });
+}
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  invalidateSpotShadows();
+  showGpuRenderer();
+});
 scene.background = new THREE.Color(0x050608);
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 200);
@@ -359,9 +367,7 @@ bindPref('#shadows', 'shadows', (v) => {
 bindPref('#walls', 'walls', (v) => {
   venue.wallGroup.visible = v !== 'off';
   venue.wallGroup.scale.y = v === 'low' ? 1.1 / ceiling : 1;
-  scene.traverse((object) => {
-    if (object.isSpotLight && object.castShadow) object.shadow.needsUpdate = true;
-  });
+  invalidateSpotShadows();
 });
 bindPref('#worklight', 'work', (v) => { work.intensity = v ? 1.5 : 0; ambient.intensity = v ? 0.9 : 0.25; });
 // フレームレート上限（0 = 無制限）。高リフレッシュレートの画面でGPUを使い切らないように

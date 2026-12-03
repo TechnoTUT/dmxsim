@@ -104,7 +104,7 @@ Each fixture is sent on the universe set in `patch.json`. Stop the demo before u
 
 View settings are saved in the browser.
 
-GPU defaults to **Power saving**, which asks the browser to prefer the integrated GPU when available. **High performance** asks it to prefer a faster GPU. Changing this setting reloads the view. The browser and operating system make the final GPU selection.
+GPU defaults to **High performance**, which asks the browser to prefer a faster GPU. Choose **Power saving** to prefer the integrated GPU when available. Changing this setting reloads the view. The browser and operating system make the final GPU selection.
 The **WebGL renderer** readout shows the graphics driver reported by the browser when available.
 
 ### Camera controls
