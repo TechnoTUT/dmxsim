@@ -184,7 +184,7 @@ If you redraw the plan with the same layer structure, the changes show up automa
 
 ## What is simulated
 
-- **Moving heads**: pan/tilt follow the target at a simulated motor speed (ch7 is applied), color wheel (split colors shown as the midpoint color), 7 gobos (generic shapes: the manual lists only the DMX values, not the gobo art), gobo shake, wheel rotation, strobe, ch8 built-in programs, ch9 movement/reset.
+- **Moving heads**: pan/tilt follow the target at a simulated motor speed (ch7 is applied), color wheel (split colors shown as the midpoint color), 7 gobos (the manual lists only the DMX values, so the shapes are traced from the projections in Sound House's MINI SPOT Series video, https://youtu.be/8W1cF6HR6Kk, 0:32–0:39), gobo shake, wheel rotation, strobe, ch8 built-in programs, ch9 movement/reset.
 - **Lasers**: patterns following the built-in pattern table on p.11 of the manual (columns 1–2 drawn as shapes; columns 3–5 approximated with emoji/text outlines). The table has 5 columns but ch2 selects only 4 groups, so column 5 (digits and words) cannot be reached over DMX. Also simulated: color, drawing, size/zoom, X/Y/Z roll, pan/tilt, auto/sound modes. The scan angle is assumed to be 50°.
 - **Pars**: RGBWA additive mixing.
 - **Twinkle Ball**: master dimmer, strobe, motor angle/rotation. The R/G/B LEDs are not mixed: each beam is red, green or blue, and a spot of that color is drawn where it lands. The auto/sound programs are not documented, so they are approximated by stepping through colors.
