@@ -181,16 +181,27 @@ function applyUniverse(u, data) {
   if (isNew) refreshUniverseSelect();
 }
 
-const es = new EventSource('/events');
-es.addEventListener('dmx', (e) => {
-  const sp = e.data.indexOf(' ');
-  applyUniverse(Number(e.data.slice(0, sp)), b64ToBytes(e.data.slice(sp + 1)));
-});
-es.addEventListener('status', (e) => {
-  lastStatus = JSON.parse(e.data);
-  renderStatus();
-});
-es.onerror = () => { lastStatus = null; renderStatus(true); };
+// 画面が見えていない間は受信を止める。描画はブラウザが止めるが、受信と送信側の処理は続いてしまうため
+let es = null;
+function connect() {
+  if (es) return;
+  es = new EventSource('/events');
+  es.addEventListener('dmx', (e) => {
+    const sp = e.data.indexOf(' ');
+    applyUniverse(Number(e.data.slice(0, sp)), b64ToBytes(e.data.slice(sp + 1)));
+  });
+  es.addEventListener('status', (e) => {
+    lastStatus = JSON.parse(e.data);
+    renderStatus();
+  });
+  es.onerror = () => { lastStatus = null; renderStatus(true); };
+}
+function disconnect() {
+  es?.close();
+  es = null;
+}
+document.addEventListener('visibilitychange', () => (document.hidden ? disconnect() : connect()));
+if (!document.hidden) connect();
 
 let prevPackets = 0;
 let pps = 0;
