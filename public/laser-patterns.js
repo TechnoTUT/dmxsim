@@ -40,50 +40,72 @@ const join = (...parts) => parts.flatMap((p, i) => (i ? [null, ...p] : p));
 const line = (a, b, n = 30) => poly([a, b], n, false);
 const fn = (f, n = N, x0 = -0.9, x1 = 0.9) => Array.from({ length: n }, (_, i) => { const x = x0 + ((x1 - x0) * i) / (n - 1); return [x, f(x)]; });
 
+// 座標はキャンバスと同じく y が下向き（getPattern で上向きに反転する）。
+// 表で同じ大きさに描かれている行（1と2、6と7など）は、同じ大きさで描く。
+
 // ---- グループ1（列1）
 const G1 = [
   () => circle(0.8),
-  () => circle(0.55),
-  () => { const out = []; for (let k = 0; k < 12; k++) out.push(...(k ? [null] : []), ...circle(0.8, 10, 0, 0, (TAU * k) / 12, (TAU * (k + 0.55)) / 12)); return out; },
-  () => Array.from({ length: N }, (_, i) => { const t = i / (N - 1); const a = t * TAU * 2.6; const r = 0.08 + 0.8 * t; return [Math.cos(a) * r, Math.sin(a) * r]; }),
+  () => circle(0.8),
+  () => join(...Array.from({ length: 10 }, (_, k) => circle(0.8, 12, 0, 0, (TAU * k) / 10, (TAU * (k + 0.6)) / 10))),
+  // 外側の上端から内側へ巻く渦巻き
+  () => Array.from({ length: N }, (_, i) => { const t = i / (N - 1); const a = -Math.PI * 0.6 - t * TAU * 2.25; const r = 0.85 - 0.75 * t; return [Math.cos(a) * r, Math.sin(a) * r]; }),
   () => poly(ngon(3, 0.9)),
-  () => poly(ngon(4, 0.9, Math.PI / 4)),
-  () => poly(ngon(4, 0.6, Math.PI / 4)),
-  () => poly(star(5)),
-  () => poly(star(5, 0.7, 0.3)),
-  () => join(...[[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]].map(([x, y]) => poly([[x - 0.12, y - 0.12], [x + 0.12, y - 0.12], [x + 0.12, y + 0.12], [x - 0.12, y + 0.12]], 16))),
-  () => join(poly([[-0.15, -0.9], [0.15, -0.9], [0.15, 0.9], [-0.15, 0.9]], 40), ...Array.from({ length: 8 }, (_, i) => line([-0.15, -0.9 + (i + 1) * 0.2], [0.15, -0.9 + (i + 1) * 0.2], 6))),
-  () => join(...Array.from({ length: 7 }, (_, i) => circle(0.06, 8, -0.75 + i * 0.25, 0))),
-  () => join(...[[-0.6, -0.5], [0, -0.7], [0.6, -0.5], [-0.3, -0.1], [0.3, -0.1], [-0.6, 0.3], [0, 0.2], [0.6, 0.3], [-0.3, 0.65], [0.3, 0.65]].map(([x, y]) => circle(0.06, 8, x, y))),
-  () => join(circle(0.8, 40, 0, 0, Math.PI * 0.55, Math.PI * 0.95), circle(0.8, 40, 0, 0, -Math.PI * 0.45, -Math.PI * 0.05)),
-  () => join(...[0, 1, 2, 3].map((k) => circle(0.8, 24, 0, 0, (k * TAU) / 4 + 0.25, ((k + 1) * TAU) / 4 - 0.25))),
-  () => fn((x) => Math.sin(x * Math.PI * 1.2) * 0.25),
+  () => poly(ngon(4, 1.1, Math.PI / 4)),
+  () => poly(ngon(4, 1.1, Math.PI / 4)),
+  // 傾いたいびつな星
+  () => poly([[0.03, -0.77], [0.43, -0.1], [0.85, -0.21], [0.31, 0.32], [0.5, 0.67], [-0.22, 0.38], [-0.52, 0.7], [-0.43, -0.1], [-0.84, -0.22], [0, -0.38]]),
+  () => poly(star(5, 0.85, 0.36)),
+  () => join(...[[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.6], [0.7, 0.6]].map(([x, y]) => poly([[x - 0.15, y - 0.15], [x + 0.15, y - 0.15], [x + 0.15, y + 0.15], [x - 0.15, y + 0.15]], 41))),
+  () => join(poly([[-0.15, -0.9], [0.15, -0.9], [0.15, 0.9], [-0.15, 0.9]], 40), ...Array.from({ length: 6 }, (_, i) => line([-0.15, -0.9 + (i + 1) * (1.8 / 7)], [0.2, -0.9 + (i + 1) * (1.8 / 7)], 6))),
+  () => join(...Array.from({ length: 7 }, (_, i) => circle(0.08, 8, -0.66 + i * 0.22, 0))),
+  () => join(...[[-0.55, -0.8], [-0.2, -0.6], [0.4, -0.85], [0.75, -0.5], [-0.75, -0.3], [-0.1, -0.25], [0.35, -0.3], [-0.4, 0.05], [0.25, 0.15], [-0.1, 0.4], [0.62, 0.4], [-0.7, 0.6]].map(([x, y]) => circle(0.07, 8, x, y))),
+  () => join(circle(0.8, 40, 0, 0, Math.PI * 0.5, Math.PI * 0.98), circle(0.8, 40, 0, 0, -Math.PI * 0.5, -Math.PI * 0.02)),
+  () => join(...[0, 1, 2, 3].map((k) => circle(0.8, 24, 0, 0, (k * TAU) / 4 + 0.3, ((k + 1) * TAU) / 4 - 0.3))),
+  // 山が2つの波
+  () => fn((x) => Math.cos((x * Math.PI) / 0.4) * 0.15, N, -0.8, 0.8),
 ];
 
 // ---- グループ2（列2）
 const G2 = [
-  () => fn((x) => Math.sin(x * Math.PI * 5) * 0.08),
-  () => fn((x) => 0.7 - 1.5 * Math.exp(-(x * x) * 6)),
-  () => fn((x) => Math.cos(x * Math.PI * 2.2) * 0.7),
-  () => poly([[-0.9, -0.8], [-0.65, 0.8], [-0.4, -0.8], [-0.15, 0.8], [0.1, -0.8], [0.35, 0.8], [0.6, -0.8], [0.85, 0.8]], N, false),
-  () => Array.from({ length: N }, (_, i) => { const a = (TAU * i) / (N - 1); return [Math.sin(a) * 0.85, Math.sin(2 * a) * 0.6]; }),
-  () => line([-0.9, 0], [0.9, 0], 60),
-  () => line([-0.6, 0], [0.6, 0], 60),
-  () => join(line([-0.9, 0], [0.9, 0], 40), line([0, -0.9], [0, 0.9], 40)),
-  () => join(line([-0.9, -0.4], [0.9, -0.4], 40), line([-0.9, 0.4], [0.9, 0.4], 40)),
-  () => fn((x) => ((((x * 4 + 10) % 1) + 1) % 1 > 0.5 ? 1 : -1) * 0.1 + 0, N),
-  () => poly(Array.from({ length: 9 }, (_, i) => [-0.8 + i * 0.2, -0.8 + i * 0.2 + (i % 2) * 0.1]), N, false),
-  () => join(...Array.from({ length: 5 }, (_, i) => line([-0.6 + i * 0.3, -0.8], [-0.6 + i * 0.3, 0.8], 20))),
-  () => join(...Array.from({ length: 9 }, (_, i) => { const a = Math.PI + (Math.PI * (i + 0.5)) / 9; return line([Math.cos(a) * 0.35, Math.sin(a) * 0.35 + 0.4], [Math.cos(a) * 0.9, Math.sin(a) * 0.9 + 0.4], 8); })),
-  () => poly([[-0.9, 0.3], [-0.5, -0.2], [-0.2, 0.4], [0.1, -0.5], [0.4, 0.2], [0.65, -0.3], [0.9, 0.3]], N, false),
-  () => join(...Array.from({ length: 4 }, (_, i) => { const a = (Math.PI * i) / 4; return line([Math.cos(a) * -0.85, Math.sin(a) * -0.85], [Math.cos(a) * 0.85, Math.sin(a) * 0.85], 24); })),
-  () => join(...Array.from({ length: 6 }, (_, i) => line([-0.8 + (i % 2) * 0.3, -0.7 + i * 0.28], [0.3 + (i % 2) * 0.4, -0.7 + i * 0.28], 12))),
+  () => fn((x) => Math.sin(x * Math.PI * 5) * 0.06, N, -0.8, 0.8),
+  // V：両端が上、中央が下
+  () => fn((x) => 1.5 * Math.exp(-(x * x) * 6) - 0.75, N, -0.8, 0.8),
+  // W：両端と中央が上、2つの谷が下
+  () => fn((x) => -Math.cos(x * Math.PI * 2.25) * 0.75, N, -0.8, 0.8),
+  // 上端5点・下端4点のジグザグ
+  () => poly(Array.from({ length: 9 }, (_, i) => [-0.8 + i * 0.2, i % 2 ? 0.85 : -0.85]), N, false),
+  () => Array.from({ length: N }, (_, i) => { const a = (TAU * i) / (N - 1); return [Math.sin(a) * 0.8, Math.sin(2 * a) * 0.8]; }),
+  () => line([-0.75, 0], [0.75, 0], 60),
+  () => line([-0.75, 0], [0.75, 0], 60),
+  () => join(line([-0.75, 0], [0.75, 0], 40), line([0, -0.75], [0, 0.75], 40)),
+  () => join(line([-0.8, -0.5], [0.8, -0.5], 40), line([-0.8, 0.5], [0.8, 0.5], 40)),
+  // 山が4つの小さな三角波
+  () => poly(Array.from({ length: 9 }, (_, i) => [-0.8 + i * 0.2, i % 2 ? -0.12 : 0.12]), N, false),
+  // 左上から右下へ下る階段
+  () => poly(Array.from({ length: 19 }, (_, i) => { const k = Math.floor((i + 1) / 2), m = Math.floor(i / 2); return [-0.6 + k * 0.13, -0.7 + m * 0.15]; }), N, false),
+  () => join(...[-0.6, -0.38, -0.12, 0.06, 0.26, 0.52].map((x) => line([x, -0.8], [x, 0.8], 20))),
+  // 半円状に並ぶ短い線（両端は水平）
+  () => join(...Array.from({ length: 13 }, (_, i) => { const a = Math.PI + (Math.PI * i) / 12; return line([Math.cos(a) * 0.55, Math.sin(a) * 0.55 + 0.35], [Math.cos(a) * 0.8, Math.sin(a) * 0.8 + 0.35], 8); })),
+  // 上に向かってとがる爆発
+  () => poly([[-0.8, 0.1], [-0.25, 0.4], [-0.55, -0.4], [-0.1, 0.4], [0, -0.55], [0.1, 0.4], [0.5, -0.35], [0.3, 0.3], [0.8, 0.1], [0.5, 0.4]], N, false),
+  () => join(...Array.from({ length: 4 }, (_, i) => { const a = (Math.PI * i) / 4; return line([Math.cos(a) * -0.75, Math.sin(a) * -0.75], [Math.cos(a) * 0.75, Math.sin(a) * 0.75], 24); })),
+  // 互い違いに並ぶ短い破線
+  () => join(...Array.from({ length: 8 }, (_, r) => [0, 1].map((c) => { const x = -0.7 + c * 0.75 + (r % 2) * 0.25, y = -0.8 + r * 0.23; return line([x, y], [x + 0.35, y], 8); })).flat()),
 ];
 
-// ---- グループ3〜5は文字/絵文字の輪郭から
-const G3 = ['🎃', '💰', '🍸', '👅', '💘', '👽', '🌹', '❓', '❗', '🎀', '🐟', '🕒', '☁', '👩', '🧔', '😎'];
-const G4 = ['✔', '✖', '🏃', '🧍', '👍', '✋', '✌', '🕊', '♥', 'OPEN', '🌙', '☺', 'MUSIC', 'PARTY', 'DANCE', 'HAPPY'];
-const G5 = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '@', '$', 'LOVE', 'money', 'CRAZY', '+'];
+// ---- グループ3〜5は文字/絵文字の輪郭から（文字で表せないものは関数で描く）
+// 枠の中に矢印付きの X・Y 軸を描いた図
+const axesBox = () => join(
+  poly([[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]], 60),
+  line([-0.8, 0.1], [0.8, 0.1], 24),
+  line([0, -0.8], [0, 0.8], 24),
+  poly([[-0.08, -0.65], [0, -0.8], [0.08, -0.65]], 10, false),
+  poly([[0.62, 0.02], [0.75, 0.1], [0.62, 0.18]], 10, false),
+);
+const G3 = ['🎃', '💰', '🍸', '👅', '💘', '👽', '🌹', '❓', '❗', '🎀', '🐟', '🕒', '👊', '👩', '🧔', '😎'];
+const G4 = ['✔', '✖', '🏃', '🧍', '👍', '✋', '✌', '🕊', '♥', 'OPEN', '🌜', '☺', 'MUSIC', 'PARTY', 'DANCE', 'HAPPY'];
+const G5 = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '@', '$', 'LOVE', 'money', 'CRAZY', axesBox];
 
 let glyphCanvas;
 function glyphOutline(str) {
@@ -139,7 +161,10 @@ export function getPattern(group, index) {
   let pts;
   if (group === 0) pts = G1[index]();
   else if (group === 1) pts = G2[index]();
-  else pts = glyphOutline([G3, G4, G5][group - 2][index]);
+  else {
+    const glyph = [G3, G4, G5][group - 2][index];
+    pts = typeof glyph === 'function' ? glyph() : glyphOutline(glyph);
+  }
   // y軸は上向きを正に（キャンバスは下向き）
   pts = pts.map((p) => (p ? [p[0], -p[1]] : null));
   cache.set(key, pts);
@@ -147,7 +172,7 @@ export function getPattern(group, index) {
 }
 
 export const PATTERN_LABELS = [
-  ['circle', 'small circle', 'dashed circle', 'spiral', 'triangle', 'square', 'small square', 'star', 'small star', '4 squares', 'ladder', 'dot row', 'scattered dots', '2 arcs', '4 arcs', 'wave'],
-  ['ripple', 'V', 'W', 'zigzag', 'figure 8', 'line', 'short line', 'cross', 'double line', 'square wave', 'stairs', '5 vertical lines', 'rays', 'lightning', 'asterisk', 'dashed lines'],
-  G3, G4, G5,
+  ['circle', 'circle', 'dashed circle', 'spiral', 'triangle', 'square', 'square', 'tilted star', 'star', '4 squares', 'ladder', 'dot row', 'scattered dots', '2 arcs', '4 arcs', 'wave'],
+  ['ripple', 'V', 'W', 'zigzag', 'figure 8', 'line', 'line', 'cross', 'double line', 'small zigzag', 'stairs', '6 vertical lines', 'rays', 'burst', 'asterisk', 'dashed lines'],
+  G3, G4, G5.map((g) => (typeof g === 'function' ? 'axes' : g)),
 ];
