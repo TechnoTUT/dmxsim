@@ -39,7 +39,11 @@ function makeGlow() {
   return s;
 }
 
-/** ゴボ画像（0=オープン）。白=光が通る。 */
+/**
+ * ゴボ画像（0=オープン）。白=光が通る。
+ * 1〜7 はサウンドハウスの紹介動画（MINI SPOT Series / STAGE EVOLUTION、0:32〜0:39）に
+ * 映る投影像を、ホイールの並び順に描き起こしたもの。説明書にはゴボの絵がない。
+ */
 const goboCache = [];
 export function goboTexture(i) {
   if (goboCache[i]) return goboCache[i];
@@ -53,16 +57,85 @@ export function goboTexture(i) {
   g.fillStyle = '#fff';
   g.strokeStyle = '#fff';
   const R = S * 0.48;
-  const disc = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
+  const TAU = Math.PI * 2;
+  const disc = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   switch (i) {
     case 0: disc(0, 0, R); break;
-    case 1: for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; disc(Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62, R * 0.2); } disc(0, 0, R * 0.18); break;
-    case 2: for (let k = 0; k < 3; k++) { g.save(); g.rotate((k / 3) * Math.PI * 2); g.beginPath(); g.moveTo(R * 0.12, 0); g.lineTo(R * 0.95, -R * 0.42); g.lineTo(R * 0.95, R * 0.42); g.closePath(); g.fill(); g.restore(); } break;
-    case 3: g.lineWidth = R * 0.07; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.2, Math.sin(a) * R * 0.2); g.lineTo(Math.cos(a) * R * 0.95, Math.sin(a) * R * 0.95); g.stroke(); } break;
-    case 4: g.lineWidth = R * 0.1; for (let k = 0; k < 4; k++) { g.save(); g.rotate((k / 4) * Math.PI * 2); g.beginPath(); for (let t = 0; t < 1; t += 0.02) { const a = t * 2.4, r = R * (0.1 + 0.85 * t); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); g.restore(); } break;
-    case 5: g.lineWidth = R * 0.09; for (const r of [0.25, 0.52, 0.82]) { g.beginPath(); g.arc(0, 0, R * r, 0, Math.PI * 2); g.stroke(); } break;
-    case 6: for (let k = 0; k < 6; k++) { g.save(); g.rotate((k / 6) * Math.PI * 2); g.beginPath(); g.ellipse(R * 0.5, 0, R * 0.42, R * 0.16, 0, 0, Math.PI * 2); g.fill(); g.restore(); } break;
-    case 7: { let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let k = 0; k < 26; k++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * R * 0.85; disc(Math.cos(a) * r, Math.sin(a) * r, R * (0.05 + rnd() * 0.1)); } break; }
+    case 1: {
+      // 3か所で切れた太いリング
+      g.beginPath(); g.arc(0, 0, R * 0.95, 0, TAU); g.arc(0, 0, R * 0.62, 0, TAU, true); g.fill();
+      g.strokeStyle = '#000'; g.lineWidth = R * 0.06;
+      for (const a of [-0.96, 1.13, 3.23]) { g.beginPath(); g.moveTo(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5); g.lineTo(Math.cos(a) * R, Math.sin(a) * R); g.stroke(); }
+      break;
+    }
+    case 2: {
+      // 放射状に並ぶ楕円の3重の輪
+      for (const [count, r, len, off] of [[10, 0.8, 0.17, 0], [10, 0.52, 0.12, 0.5], [10, 0.27, 0.07, 0]]) {
+        for (let k = 0; k < count; k++) {
+          const a = ((k + off) / count) * TAU;
+          g.beginPath(); g.ellipse(Math.cos(a) * R * r, Math.sin(a) * R * r, R * len, R * len * 0.55, a, 0, TAU); g.fill();
+        }
+      }
+      break;
+    }
+    case 3: {
+      // 点で埋めた3つの円（三つ葉）
+      const step = R * 0.15, dot = R * 0.055;
+      for (let k = 0; k < 3; k++) {
+        const a = -Math.PI / 2 + (k / 3) * TAU, cx = Math.cos(a) * R * 0.53, cy = Math.sin(a) * R * 0.53;
+        for (let row = -3; row <= 3; row++) for (let col = -3; col <= 3; col++) {
+          const x = (col + (row & 1) * 0.5) * step, y = row * step * 0.87;
+          if (x * x + y * y <= (R * 0.4) ** 2) disc(cx + x, cy + y, dot);
+        }
+      }
+      break;
+    }
+    case 4: {
+      // 散らばった四角とL字のブロック
+      const u = R * 0.16;
+      const blocks = [[-5, -1, 1, 3], [-6, 1, 1, 1], [-3, -5, 2, 1], [-3, -3, 1, 1], [-3, -1, 2, 1], [-3, 1, 1, 3], [-1, -4, 1, 2], [-1, 0, 1, 2], [-1, 3, 2, 2], [1, -5, 1, 3], [1, -2, 3, 1], [3, -5, 2, 1], [4, -3, 1, 3], [0, 2, 1, 1], [2, 1, 2, 1], [3, 2, 1, 3], [1, 4, 1, 2], [-5, 3, 2, 1], [5, 1, 1, 1]];
+      for (const [x, y, w, h] of blocks) { g.beginPath(); g.roundRect(x * u, y * u, w * u - u * 0.25, h * u - u * 0.25, u * 0.2); g.fill(); }
+      break;
+    }
+    case 5: {
+      // 大小の丸が散らばった模様（重ならないように並べる）
+      const placed = [];
+      for (let k = 0; k < 600 && placed.length < 46; k++) {
+        const r = R * (0.04 + rnd() * 0.09), a = rnd() * TAU, d = Math.sqrt(rnd()) * (R * 0.95 - r);
+        const x = Math.cos(a) * d, y = Math.sin(a) * d;
+        if (placed.every(([px, py, pr]) => Math.hypot(px - x, py - y) > pr + r + R * 0.04)) { placed.push([x, y, r]); disc(x, y, r); }
+      }
+      break;
+    }
+    case 6: {
+      // 外へ向かって太くなりながら曲がる8枚の羽根
+      for (let k = 0; k < 8; k++) {
+        const a0 = (k / 8) * TAU;
+        const edge = (side) => Array.from({ length: 21 }, (_, j) => {
+          const t = j / 20, r = R * (0.22 + 0.73 * t), a = a0 + t * 1.1 + side * (0.045 + t * 0.14);
+          return [Math.cos(a) * r, Math.sin(a) * r];
+        });
+        const pts = [...edge(-1), ...edge(1).reverse()];
+        g.beginPath(); pts.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+      }
+      break;
+    }
+    case 7: {
+      // 斜めに流れる、途中で切れた波打つ縞
+      g.save(); g.rotate(0.65); g.lineWidth = R * 0.11; g.lineCap = 'round';
+      for (let k = -4; k <= 4; k++) {
+        const y0 = k * R * 0.21, cut = (rnd() - 0.5) * R * 0.8, ph = rnd() * TAU;
+        for (const [x0, x1] of [[-R, cut - R * 0.08], [cut + R * 0.08, R]]) {
+          g.beginPath();
+          for (let x = x0; x <= x1; x += R * 0.05) { const y = y0 + Math.sin(x / (R * 0.35) + ph) * R * 0.04; x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+          g.stroke();
+        }
+      }
+      g.restore();
+      break;
+    }
   }
   // 外周をマスク
   g.globalCompositeOperation = 'destination-in';
